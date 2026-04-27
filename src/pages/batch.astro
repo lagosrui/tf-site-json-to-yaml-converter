@@ -1,0 +1,507 @@
+---
+import Layout from '../layouts/Layout.astro';
+import config from '../../site.config.js';
+---
+
+<Layout
+  title="Batch JSON to YAML Converter"
+  description="Convert multiple JSON files to YAML (or YAML to JSON) at once. Download results as a ZIP file. 100% client-side."
+>
+  <section class="hero">
+    <h1>Batch Convert JSON &amp; YAML</h1>
+    <p>Drop multiple files to convert them all at once. Download the results as a ZIP.</p>
+  </section>
+
+  <div class="batch-tool">
+    <div class="direction-picker">
+      <label>
+        <input type="radio" name="direction" value="json-to-yaml" checked /> JSON &rarr; YAML
+      </label>
+      <label>
+        <input type="radio" name="direction" value="yaml-to-json" /> YAML &rarr; JSON
+      </label>
+    </div>
+
+    <div class="drop-zone" id="drop-zone">
+      <p>Drag &amp; drop files here, or <button class="link-btn" id="browse-btn">browse</button></p>
+      <p class="hint">Accepts .json, .yaml, .yml files</p>
+      <input type="file" id="file-input" multiple accept=".json,.yaml,.yml" style="display:none" />
+    </div>
+
+    <div id="file-list" class="file-list" style="display:none;">
+      <div class="file-list-header">
+        <span id="file-count">0 files</span>
+        <button class="btn-small" id="clear-files">Clear all</button>
+      </div>
+      <ul id="file-items"></ul>
+      <div class="batch-actions">
+        <button class="btn-primary" id="convert-all">Convert All</button>
+        <button class="btn-primary" id="download-zip" style="display:none;">Download ZIP</button>
+      </div>
+    </div>
+
+    <div id="results" class="results" style="display:none;">
+      <h3>Results</h3>
+      <ul id="result-items"></ul>
+    </div>
+  </div>
+
+  <section class="info-section">
+    <h2>How Batch Conversion Works</h2>
+    <p>Select your conversion direction, drop or select multiple files, and click "Convert All". Each file is converted individually in your browser. When done, download all results as a ZIP archive.</p>
+    <p>All processing is 100% client-side. No files are uploaded to any server.</p>
+
+    <h2>Supported Formats</h2>
+    <ul>
+      <li><strong>.json</strong> files are converted to .yaml</li>
+      <li><strong>.yaml / .yml</strong> files are converted to .json</li>
+    </ul>
+
+    <p>Need to convert a single file? Use the <a href="/">main converter</a> with live preview.</p>
+  </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Batch JSON to YAML Converter",
+    "description": "Convert multiple JSON files to YAML or YAML files to JSON at once with ZIP download.",
+    "url": config.siteUrl + "/batch",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  })} />
+</Layout>
+
+<style>
+  .hero { text-align: center; padding: 1rem 0 2rem; }
+  .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+  .hero p { color: var(--color-text-muted); font-size: 1.05rem; }
+
+  .batch-tool {
+    max-width: 720px;
+    margin: 0 auto 2rem;
+  }
+
+  .direction-picker {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+  .direction-picker label {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    cursor: pointer;
+  }
+
+  .drop-zone {
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius);
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .drop-zone.dragover {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+  }
+  .drop-zone p { margin-bottom: 0.25rem; }
+  .drop-zone .hint { font-size: 0.8rem; color: var(--color-text-muted); }
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--color-primary);
+    cursor: pointer;
+    font-size: inherit;
+    text-decoration: underline;
+  }
+
+  .file-list {
+    margin-top: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    background: var(--color-surface);
+  }
+  .file-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .file-list ul {
+    list-style: none;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .file-list li {
+    padding: 0.375rem 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    display: flex;
+    justify-content: space-between;
+  }
+  .file-list li:last-child { border-bottom: none; }
+  .file-list li .file-status { color: var(--color-text-muted); }
+  .file-list li .file-status.done { color: var(--color-success); }
+  .file-list li .file-status.err { color: var(--color-error); }
+
+  .batch-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .btn-primary {
+    padding: 0.5rem 1.25rem;
+    background: var(--color-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--color-primary-hover); }
+  .btn-small {
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .results { margin-top: 1rem; }
+  .results h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .results ul { list-style: none; }
+  .results li { font-size: 0.85rem; padding: 0.25rem 0; }
+
+  .info-section {
+    max-width: 720px;
+    margin: 0 auto 2rem;
+    line-height: 1.7;
+  }
+  .info-section h2 { font-size: 1.3rem; margin: 1.5rem 0 0.75rem; }
+  .info-section h2:first-child { margin-top: 0; }
+  .info-section p { margin-bottom: 0.75rem; }
+  .info-section ul { margin-bottom: 0.75rem; padding-left: 1.5rem; }
+  .info-section li { margin-bottom: 0.25rem; }
+</style>
+
+<script>
+  // Reuse the same YAML parser/stringifier from the main page
+  function parseYaml(src: string): any {
+    const lines = src.split('\n');
+    let i = 0;
+
+    function peekIndent(): number {
+      while (i < lines.length) {
+        const line = lines[i];
+        if (line.trim() === '' || line.trim().startsWith('#')) { i++; continue; }
+        const m = line.match(/^(\s*)/);
+        return m ? m[1].length : 0;
+      }
+      return -1;
+    }
+
+    function parseValue(raw: string): any {
+      const s = raw.trim();
+      if (s === '' || s === '~' || s === 'null') return null;
+      if (s === 'true') return true;
+      if (s === 'false') return false;
+      if (/^-?\d+$/.test(s)) return parseInt(s, 10);
+      if (/^-?\d+\.\d+$/.test(s)) return parseFloat(s);
+      if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) return s.slice(1, -1);
+      if (s.startsWith('[') || s.startsWith('{')) { try { return JSON.parse(s); } catch { return s; } }
+      return s;
+    }
+
+    function parseBlock(baseIndent: number): any {
+      const indent = peekIndent();
+      if (indent < 0 || indent < baseIndent) return undefined;
+      const firstLine = lines[i]?.trim() || '';
+
+      if (firstLine.startsWith('- ') || firstLine === '-') {
+        const arr: any[] = [];
+        while (i < lines.length) {
+          const ci = peekIndent();
+          if (ci < 0 || ci < indent) break;
+          if (ci > indent) break;
+          const line = lines[i].trim();
+          if (!line.startsWith('-')) break;
+          i++;
+          const after = line.slice(1).trim();
+          if (after === '') {
+            const child = parseBlock(indent + 1);
+            arr.push(child !== undefined ? child : null);
+          } else if (after.includes(': ') || after.endsWith(':')) {
+            i--;
+            const saved = lines[i];
+            lines[i] = ' '.repeat(indent + 2) + after;
+            const child = parseBlock(indent + 1);
+            lines[i - 0] = saved;
+            arr.push(child !== undefined ? child : parseValue(after));
+          } else {
+            arr.push(parseValue(after));
+          }
+        }
+        return arr;
+      }
+
+      if (firstLine.includes(': ') || firstLine.endsWith(':')) {
+        const obj: Record<string, any> = {};
+        while (i < lines.length) {
+          const ci = peekIndent();
+          if (ci < 0 || ci < indent) break;
+          if (ci > indent) break;
+          const line = lines[i].trim();
+          const colonIdx = line.indexOf(':');
+          if (colonIdx < 0) break;
+          i++;
+          let key = line.slice(0, colonIdx).trim();
+          if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) key = key.slice(1, -1);
+          const rest = line.slice(colonIdx + 1).trim();
+          if (rest === '') {
+            const child = parseBlock(indent + 1);
+            obj[key] = child !== undefined ? child : null;
+          } else {
+            obj[key] = parseValue(rest);
+          }
+        }
+        return obj;
+      }
+
+      i++;
+      return parseValue(firstLine);
+    }
+
+    const result = parseBlock(0);
+    return result !== undefined ? result : null;
+  }
+
+  function stringifyYaml(data: any, indent: number = 2, level: number = 0): string {
+    const pad = ' '.repeat(indent * level);
+    const padInner = ' '.repeat(indent * (level + 1));
+    if (data === null || data === undefined) return 'null';
+    if (typeof data === 'boolean') return String(data);
+    if (typeof data === 'number') return String(data);
+    if (typeof data === 'string') {
+      if (data === '' || data === 'true' || data === 'false' || data === 'null' || /^\d/.test(data) || data.includes(': ') || data.includes('#') || data.startsWith('- ')) return JSON.stringify(data);
+      if (data.includes('\n')) return '|\n' + data.split('\n').map((l: string) => padInner + l).join('\n');
+      return data;
+    }
+    if (Array.isArray(data)) {
+      if (data.length === 0) return '[]';
+      return data.map(item => {
+        if (item === null || typeof item !== 'object') return pad + '- ' + stringifyYaml(item, indent, level + 1);
+        const inner = stringifyYaml(item, indent, level + 1);
+        const first = inner.split('\n')[0];
+        const rest = inner.split('\n').slice(1);
+        return rest.length === 0 ? pad + '- ' + first.trim() : pad + '- ' + first.trim() + '\n' + rest.join('\n');
+      }).join('\n');
+    }
+    if (typeof data === 'object') {
+      const keys = Object.keys(data);
+      if (keys.length === 0) return '{}';
+      return keys.map(key => {
+        const safeKey = /[:{}\[\],&*?|>!'"%@`\s]/.test(key) || key === '' ? JSON.stringify(key) : key;
+        const val = data[key];
+        if (val === null) return pad + safeKey + ': null';
+        if (typeof val !== 'object') return pad + safeKey + ': ' + stringifyYaml(val, indent, level + 1);
+        return pad + safeKey + ':\n' + stringifyYaml(val, indent, level + 1);
+      }).join('\n');
+    }
+    return String(data);
+  }
+
+  interface FileEntry {
+    name: string;
+    content: string;
+    converted?: string;
+    error?: string;
+  }
+
+  let files: FileEntry[] = [];
+  let convertedBlobs: {name: string; content: string}[] = [];
+
+  const dropZone = document.getElementById('drop-zone')!;
+  const fileInput = document.getElementById('file-input') as HTMLInputElement;
+  const fileList = document.getElementById('file-list')!;
+  const fileItems = document.getElementById('file-items')!;
+  const fileCount = document.getElementById('file-count')!;
+  const convertAllBtn = document.getElementById('convert-all')!;
+  const downloadZipBtn = document.getElementById('download-zip')!;
+  const clearFilesBtn = document.getElementById('clear-files')!;
+
+  function getDirection(): string {
+    const checked = document.querySelector('input[name="direction"]:checked') as HTMLInputElement;
+    return checked?.value || 'json-to-yaml';
+  }
+
+  function renderFiles() {
+    fileList.style.display = files.length ? '' : 'none';
+    fileCount.textContent = files.length + ' file' + (files.length === 1 ? '' : 's');
+    fileItems.innerHTML = '';
+    files.forEach((f, idx) => {
+      const li = document.createElement('li');
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = f.name;
+      const statusSpan = document.createElement('span');
+      statusSpan.className = 'file-status' + (f.converted ? ' done' : f.error ? ' err' : '');
+      statusSpan.textContent = f.converted ? 'Converted' : f.error ? 'Error' : 'Ready';
+      li.appendChild(nameSpan);
+      li.appendChild(statusSpan);
+      fileItems.appendChild(li);
+    });
+  }
+
+  function addFiles(newFiles: FileList) {
+    Array.from(newFiles).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        files.push({ name: file.name, content: reader.result as string });
+        renderFiles();
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  dropZone.addEventListener('click', () => fileInput.click());
+  document.getElementById('browse-btn')!.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+  fileInput.addEventListener('change', () => { if (fileInput.files) addFiles(fileInput.files); });
+
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer?.files) addFiles(e.dataTransfer.files);
+  });
+
+  clearFilesBtn.addEventListener('click', () => {
+    files = [];
+    convertedBlobs = [];
+    downloadZipBtn.style.display = 'none';
+    renderFiles();
+  });
+
+  convertAllBtn.addEventListener('click', () => {
+    const dir = getDirection();
+    convertedBlobs = [];
+
+    files.forEach(f => {
+      try {
+        if (dir === 'json-to-yaml') {
+          const obj = JSON.parse(f.content);
+          f.converted = stringifyYaml(obj, 2);
+          f.error = undefined;
+          const outName = f.name.replace(/\.json$/i, '.yaml');
+          convertedBlobs.push({ name: outName, content: f.converted });
+        } else {
+          const obj = parseYaml(f.content);
+          f.converted = JSON.stringify(obj, null, 2);
+          f.error = undefined;
+          const outName = f.name.replace(/\.(yaml|yml)$/i, '.json');
+          convertedBlobs.push({ name: outName, content: f.converted });
+        }
+      } catch (e: any) {
+        f.error = e.message || 'Conversion failed';
+        f.converted = undefined;
+      }
+    });
+
+    renderFiles();
+    downloadZipBtn.style.display = convertedBlobs.length ? '' : 'none';
+  });
+
+  // Simple ZIP builder (no external library)
+  function buildZip(entries: {name: string; content: string}[]): Blob {
+    const encoder = new TextEncoder();
+    const parts: Uint8Array[] = [];
+    const centralDir: Uint8Array[] = [];
+    let offset = 0;
+
+    entries.forEach(entry => {
+      const nameBytes = encoder.encode(entry.name);
+      const dataBytes = encoder.encode(entry.content);
+
+      // Local file header
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true); // sig
+      lv.setUint16(4, 20, true); // version
+      lv.setUint16(6, 0, true); // flags
+      lv.setUint16(8, 0, true); // compression (store)
+      lv.setUint16(10, 0, true); // mod time
+      lv.setUint16(12, 0, true); // mod date
+      lv.setUint32(14, 0, true); // crc32 (0 for simplicity)
+      lv.setUint32(18, dataBytes.length, true); // compressed
+      lv.setUint32(22, dataBytes.length, true); // uncompressed
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true); // extra len
+      local.set(nameBytes, 30);
+
+      // Central directory entry
+      const cd = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, 0, true);
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+
+      parts.push(local);
+      parts.push(dataBytes);
+      centralDir.push(cd);
+      offset += local.length + dataBytes.length;
+    });
+
+    const cdOffset = offset;
+    let cdSize = 0;
+    centralDir.forEach(cd => { parts.push(cd); cdSize += cd.length; });
+
+    // End of central directory
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, cdOffset, true);
+    ev.setUint16(20, 0, true);
+    parts.push(eocd);
+
+    return new Blob(parts, { type: 'application/zip' });
+  }
+
+  downloadZipBtn.addEventListener('click', () => {
+    const blob = buildZip(convertedBlobs);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'converted-files.zip';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+</script>

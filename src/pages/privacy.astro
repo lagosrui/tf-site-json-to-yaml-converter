@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import config from '../../site.config.js';
+---
+
+<Layout title="Privacy Policy" description={`Privacy policy for ${config.siteName}`}>
+  <article style="max-width: 720px; margin: 0 auto; line-height: 1.7;">
+    <h1>Privacy Policy</h1>
+    <p style="color: var(--color-text-muted); margin-bottom: 2rem;">Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+
+    <h2>Your Data Stays on Your Device</h2>
+    <p>All JSON and YAML conversion happens entirely in your browser using JavaScript. No data you paste, type, or upload is ever sent to our servers or any third party. We have no backend — this is a static site.</p>
+
+    <h2>Analytics</h2>
+    <p>We use analytics to understand how visitors use this site. Analytics data is aggregated and not personally identifiable.</p>
+
+    <h2>Advertising</h2>
+    <p>We may display ads through Google AdSense. Google may use cookies to serve ads based on your prior visits to our site or other sites.</p>
+
+    <h2>Cookies</h2>
+    <p>This site uses cookies for analytics and advertising purposes. Your theme preference (light/dark mode) is stored in localStorage, not cookies.</p>
+
+    <h2>Contact</h2>
+    <p>For privacy questions, contact us at the site email address.</p>
+  </article>
+</Layout>
